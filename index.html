@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driveway: your drive, on every screen</title>
+<meta name="description" content="Driveway turns your Mac into a private streaming server for any external drive. Films, series and photos on your iPhone, iPad and every browser at home. Read-only, no cloud, free and open source.">
+<meta name="theme-color" content="#0a0a10">
+<meta property="og:title" content="Driveway: your drive, on every screen">
+<meta property="og:description" content="Plug a drive into your Mac. Open a link on your phone. Watch. A private, read-only media server for macOS.">
+<meta property="og:image" content="https://rithwikbandi.github.io/driveway/assets/showcase.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090f; --bg2:#0f0e17; --ink:#f4f1fb; --mute:#a5a1b8; --dim:#6d6984;
+  --ember:#ff6a45; --peach:#ffb199; --violet:#c25bff; --cyan:#36d0e0; --mint:#46ff9a;
+  --line:rgba(255,255,255,.08); --card:rgba(255,255,255,.035);
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--ember);color:#fff}
+
+#stage{position:fixed;inset:0;z-index:0;display:block;width:100vw;height:100vh;height:100lvh}
+.stage-fallback{position:fixed;inset:0;z-index:0;display:none;align-items:flex-end;justify-content:center;padding:0 4vw 6vh;background:radial-gradient(ellipse at 50% 70%,#2a1220,transparent 60%),var(--bg)}
+.stage-fallback img{width:min(1100px,96vw);opacity:.95}
+.no-webgl .stage-fallback{display:flex}
+.vignette{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,rgba(5,5,9,.85))}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,48px);transition:background .3s,backdrop-filter .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(9,9,15,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--ember);box-shadow:0 0 18px var(--ember),0 0 4px var(--ember);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 6px var(--ember)}}
+.nav-links{display:flex;gap:28px;font-size:14px;color:var(--mute)}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s,background .25s;will-change:transform}
+.btn svg{width:18px;height:18px}
+.btn-hot{background:linear-gradient(120deg,var(--ember),#ff4f7b 55%,var(--violet));color:#fff;box-shadow:0 10px 40px -10px rgba(255,90,80,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-hot:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 18px 50px -12px rgba(255,90,80,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.nav .btn{padding:9px 16px;font-size:14px}
+
+main{position:relative;z-index:1}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(96px,12vh,140px) 20px 0;text-align:center;pointer-events:none}
+.hero > *{pointer-events:auto}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);font-size:13px;color:var(--mute);margin-bottom:26px}
+.chip b{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.06em;color:#0b0b10;background:var(--mint);padding:3px 8px;border-radius:999px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,7vw,100px);line-height:.92;letter-spacing:-.045em;max-width:12ch}
+h1 .grad{background:linear-gradient(100deg,var(--peach),var(--ember) 35%,#ff4f7b 60%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 8s ease-in-out infinite}
+@keyframes sheen{50%{background-position:100% 0}}
+.lede{text-shadow:0 2px 20px rgba(9,9,15,.95);margin-top:20px;max-width:600px;font-size:clamp(16px,1.6vw,19px);color:var(--mute)}
+.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+.hero-foot{margin-top:auto;padding-bottom:28px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.mouse{width:22px;height:34px;border:1.5px solid var(--dim);border-radius:12px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--mute);animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+
+.story{position:relative;padding:10vh 0 20vh}
+.story-head{text-align:center;padding:0 20px 8vh}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember)}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.035em;margin-top:14px}
+h2 .soft{color:var(--dim)}
+.step{min-height:90vh;display:flex;align-items:center;padding:0 clamp(20px,6vw,90px)}
+.step-card{max-width:440px;padding:30px 30px 28px;border-radius:24px;background:linear-gradient(160deg,rgba(22,20,34,.82),rgba(12,11,20,.7));border:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 30px 80px -30px rgba(0,0,0,.8);opacity:.35;transform:translateY(30px) scale(.97);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.step.on .step-card{opacity:1;transform:none}
+.step-num{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;color:var(--mute)}
+.step-num span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-weight:600;color:#fff;background:var(--c,var(--ember));box-shadow:0 0 24px -4px var(--c,var(--ember))}
+.step h3{font-family:var(--display);font-size:32px;letter-spacing:-.03em;margin:16px 0 10px;line-height:1.05}
+.step p{color:var(--mute);font-size:16px}
+.step code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.07);border:1px solid var(--line);padding:2px 7px;border-radius:6px;color:var(--peach)}
+.step-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:rgba(255,255,255,.03)}
+
+.solid{position:relative;z-index:2;background:var(--bg)}
+.solid::before{content:"";position:absolute;left:0;right:0;top:-240px;height:240px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+section.block{padding:clamp(80px,12vh,140px) 0}
+.center{text-align:center}
+.sub{color:var(--mute);font-size:18px;max-width:620px;margin:18px auto 0}
+
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;background:rgba(255,255,255,.015);-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marquee-track{display:flex;gap:46px;width:max-content;animation:marq 38s linear infinite;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,34px);letter-spacing:-.02em;color:#3d3a52}
+.marquee-track span{display:flex;align-items:center;gap:46px;white-space:nowrap}
+.marquee-track span::after{content:"✦";font-size:.6em;color:var(--ember)}
+.marquee-track em{font-style:normal;color:var(--ink)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:56px}
+.card{position:relative;grid-column:span 4;padding:28px;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:border-color .3s,transform .25s;isolation:isolate}
+.card.wide{grid-column:span 8}
+.card.full{grid-column:span 12}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,106,69,.14),transparent 45%);opacity:0;transition:opacity .3s}
+.card:hover{border-color:rgba(255,140,110,.28)}
+.card:hover::before{opacity:1}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:20px;background:linear-gradient(140deg,rgba(255,106,69,.22),rgba(194,91,255,.18));border:1px solid rgba(255,255,255,.08)}
+.ic svg{width:22px;height:22px;stroke:var(--peach)}
+.card h3{font-family:var(--display);font-size:22px;letter-spacing:-.02em;margin-bottom:8px}
+.card p{color:var(--mute);font-size:15px}
+.formats{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.formats b{font-family:var(--mono);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink)}
+.skip-demo{margin-top:22px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);position:relative}
+.skip-demo i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--ember),var(--violet));animation:skip 5s steps(1) infinite}
+.skip-demo s{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,106,69,.35);animation:skipk 5s steps(1) infinite}
+@keyframes skip{0%{width:12%}20%{width:20%}40%{width:28%}60%{width:36%}80%{width:78%}}
+@keyframes skipk{0%{left:12%}20%{left:20%}40%{left:28%}60%{left:36%}80%{left:78%}}
+.skip-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:12px}
+
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.route{padding:28px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.route .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.route h3{font-family:var(--display);font-size:26px;margin:10px 0 6px;letter-spacing:-.02em}
+.route p{color:var(--mute);font-size:15px;min-height:72px}
+.meter{margin-top:20px;font-size:12px;color:var(--dim);font-family:var(--mono)}
+.meter div{height:6px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.meter div i{display:block;height:100%;width:0;border-radius:99px;background:var(--c);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.in .meter div i{width:var(--w)}
+
+.gallery{margin-top:60px;perspective:1600px}
+.rail{display:flex;gap:28px;align-items:center;justify-content:center;transform-style:preserve-3d}
+.phone{flex:0 0 auto;width:min(260px,30vw);padding:10px;border-radius:44px;background:linear-gradient(145deg,#2c2c38,#121219);box-shadow:0 0 0 1.5px #4a4a5e,0 40px 80px -30px rgba(0,0,0,.9),0 0 80px -30px rgba(255,106,69,.35);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.phone img{border-radius:34px}
+.phone:nth-child(1){transform:rotateY(22deg) translateZ(-60px) translateY(30px)}
+.phone:nth-child(3){transform:rotateY(-22deg) translateZ(-60px) translateY(30px)}
+.phone:nth-child(2){transform:translateZ(40px)}
+.gallery.in .phone:nth-child(1){transform:rotateY(10deg) translateZ(-20px) translateY(16px)}
+.gallery.in .phone:nth-child(3){transform:rotateY(-10deg) translateZ(-20px) translateY(16px)}
+.phone:hover{transform:translateZ(80px) translateY(-8px)!important}
+.window{margin-top:30px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#14141c;box-shadow:0 50px 120px -40px rgba(0,0,0,.9),0 0 120px -50px rgba(194,91,255,.45)}
+.window-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.window-bar i{width:11px;height:11px;border-radius:50%;background:#3a3a48}
+.window-bar i:nth-child(1){background:#ff5f57}.window-bar i:nth-child(2){background:#febc2e}.window-bar i:nth-child(3){background:#28c840}
+.window-bar span{margin-left:12px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.tabs{display:flex;gap:8px;justify-content:center;margin-top:56px;flex-wrap:wrap}
+.tabs button{font:500 14px var(--body);color:var(--mute);background:transparent;border:1px solid var(--line);padding:9px 16px;border-radius:999px;cursor:pointer;transition:all .2s}
+.tabs button[aria-selected=true]{color:#fff;background:rgba(255,106,69,.16);border-color:rgba(255,106,69,.5)}
+.window img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:opacity .35s}
+
+.install{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:center}
+.req{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.req div{display:flex;align-items:center;gap:12px;color:var(--mute)}
+.req svg{width:20px;height:20px;stroke:var(--mint);flex:0 0 auto}
+.term{border-radius:18px;background:#0d0d14;border:1px solid var(--line);box-shadow:0 40px 100px -40px rgba(0,0,0,.9),0 0 100px -50px rgba(255,106,69,.5);overflow:hidden;min-width:0}
+.term-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.term-bar .dots{display:flex;gap:8px}.term-bar .dots i{width:11px;height:11px;border-radius:50%;background:#3a3a48}
+.copy{font:600 12px var(--mono);color:var(--mute);background:rgba(255,255,255,.06);border:1px solid var(--line);padding:6px 12px;border-radius:8px;cursor:pointer}
+.copy:hover{color:#fff}
+.term pre{padding:22px 22px 26px;font:400 14px/1.85 var(--mono);color:#d9d6e6;overflow-x:auto;min-height:410px;white-space:pre}
+.term .c{color:#5f5b76}.term .p{color:var(--ember)}.term .ok{color:var(--mint)}.term .u{color:var(--cyan)}
+.caret{display:inline-block;width:8px;height:1.1em;vertical-align:-3px;background:var(--ember);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.safe{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.safe div{padding:24px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.safe b{display:block;font-family:var(--display);font-size:19px;margin:14px 0 6px;letter-spacing:-.01em}
+.safe span{color:var(--mute);font-size:14px}
+.safe svg{width:26px;height:26px;stroke:var(--mint)}
+
+.faq{max-width:780px;margin:50px auto 0}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:-.01em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--body);font-weight:400;font-size:26px;color:var(--ember);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);padding:0 0 20px;max-width:680px}
+
+.final{position:relative;overflow:hidden;text-align:center;padding:clamp(100px,16vh,180px) 20px 40px}
+.final::before{content:"";position:absolute;left:50%;top:20%;width:900px;height:600px;margin-left:-450px;background:radial-gradient(closest-side,rgba(255,106,69,.25),rgba(194,91,255,.12) 50%,transparent);filter:blur(30px);pointer-events:none}
+.final h2{font-size:clamp(40px,7vw,96px);position:relative}
+.final .cta{position:relative}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(80px,19vw,280px);letter-spacing:-.06em;line-height:.8;margin-top:90px;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.09);user-select:none}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;max-width:1180px;margin:30px auto 0;padding:24px clamp(20px,4vw,40px) 0;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+.foot a:hover{color:var(--ink)}
+
+.xs-show{display:none}
+@media (max-width:560px){.xs-hide{display:none}.xs-show{display:inline}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .nav-links{display:none}
+  .card,.card.wide{grid-column:span 12}
+  .routes,.install{grid-template-columns:1fr}
+  .safe{grid-template-columns:1fr 1fr}
+  .step{align-items:flex-end;padding-bottom:8vh}
+  .step-card{max-width:none}
+  .phone{width:38vw;padding:6px;border-radius:30px}.phone img{border-radius:25px}
+  .rail{gap:12px}
+  .term pre{font-size:12px;min-height:360px}
+}
+@media (max-width:560px){ .safe{grid-template-columns:1fr} .phone:nth-child(1),.phone:nth-child(3){display:none} .phone{width:66vw} }
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important} html{scroll-behavior:auto} }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="stage-fallback"><img src="assets/showcase.jpg" alt=""></div>
+<div class="vignette"></div>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top"><i></i>Driveway</a>
+  <div class="nav-links">
+    <a href="#how">How it works</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+  </div>
+  <a class="btn btn-ghost" href="https://github.com/RithwikBandi/driveway">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+    GitHub
+  </a>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="chip"><b>FREE</b> <span>Open source<span class="xs-hide"> · macOS · iPhone · iPad · any browser</span><span class="xs-show"> · Mac to every screen</span></span></div>
+    <h1>Your drive.<br><span class="grad">Every screen.</span></h1>
+    <p class="lede">Driveway turns your Mac into a private streaming server for any external drive. Films, series and photos on every device at home, over your own Wi-Fi. Read-only. No cloud. No account.</p>
+    <div class="cta">
+      <a class="btn btn-hot" href="#install">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Install in 2 minutes
+      </a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
+    
+  </header>
+
+  <section class="story" id="how">
+    <div class="story-head rv">
+      <div class="eyebrow">How it works</div>
+      <h2>Three steps. <span class="soft">Zero cloud.</span></h2>
+    </div>
+    <div class="step" data-view="drive">
+      <div class="step-card" style="--c:var(--mint)">
+        <div class="step-num"><span>1</span>Plug in</div>
+        <h3>Your drive stays exactly as it is.</h3>
+        <p>Connect any external drive: films, series, anime, phone photos, old rips. Driveway only <b>reads</b> it. Nothing is renamed, moved or written, not even a hidden file.</p>
+        <div class="step-meta"><span class="tag">USB · Thunderbolt</span><span class="tag">exFAT · APFS · NTFS</span><span class="tag">Terabytes of folders</span></div>
+      </div>
+    </div>
+    <div class="step" data-view="mac">
+      <div class="step-card" style="--c:var(--ember)">
+        <div class="step-num"><span>2</span>Start</div>
+        <h3>Your Mac becomes the server.</h3>
+        <p>Run <code>npm start</code> or double-click the launcher. Driveway prints a link, a QR code and a PIN, keeps the Mac awake, and prepares previews in the background.</p>
+        <div class="step-meta"><span class="tag">Hardware video encoder</span><span class="tag">PIN protected</span><span class="tag">Wi-Fi only</span></div>
+      </div>
+    </div>
+    <div class="step" data-view="devices">
+      <div class="step-card" style="--c:var(--violet)">
+        <div class="step-num"><span>3</span>Watch</div>
+        <h3>Open the link anywhere at home.</h3>
+        <p>Scan the QR code on your iPhone or iPad, or open the link on a laptop or TV browser. Add it to the Home Screen and it opens like an app, with resume, subtitles and next episode.</p>
+        <div class="step-meta"><span class="tag">iPhone</span><span class="tag">iPad</span><span class="tag">Mac · Windows · TV</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="solid">
+    <div class="marquee" aria-label="Supported formats">
+      <div class="marquee-track">
+        <span><em>MKV</em></span><span>MP4</span><span><em>4K HDR</em></span><span>HEVC</span><span><em>AV1</em></span><span>Dolby Atmos</span><span><em>Blu-ray subtitles</em></span><span>AVI</span><span><em>HEIC photos</em></span><span>DVD rips</span><span><em>SRT · ASS</em></span><span>MOV</span>
+        <span><em>MKV</em></span><span>MP4</span><span><em>4K HDR</em></span><span>HEVC</span><span><em>AV1</em></span><span>Dolby Atmos</span><span><em>Blu-ray subtitles</em></span><span>AVI</span><span><em>HEIC photos</em></span><span>DVD rips</span><span><em>SRT · ASS</em></span><span>MOV</span>
+      </div>
+    </div>
+
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="center rv">
+          <div class="eyebrow">Features</div>
+          <h2>Built like a streaming app.<br><span class="soft">Runs on your own Mac.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card wide rv">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+            <h3>Plays everything you throw at it</h3>
+            <p>If the phone can play a file, it streams straight through. If it can't, Driveway repackages it on the fly, or converts it live on the Mac's hardware encoder. HDR films stay HDR.</p>
+            <div class="formats"><b>MKV</b><b>MP4</b><b>MOV</b><b>AVI</b><b>H.264</b><b>HEVC 10-bit</b><b>AV1</b><b>4K HDR10</b><b>DTS</b><b>Dolby Digital+</b><b>TrueHD</b><b>MPEG-2</b></div>
+          </article>
+          <article class="card rv">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg></div>
+            <h3>Instant skipping</h3>
+            <p>Tap +10 s five times, or jump to 1:45:00. It lands in a fraction of a second.</p>
+            <div class="skip-demo"><i></i><s></s></div>
+            <div class="skip-labels"><span>+10s</span><span>+10s</span><span>jump</span></div>
+          </article>
+          <article class="card rv">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg></div>
+            <h3>Every subtitle & audio track</h3>
+            <p>Any language, remembered for next time. Text subtitles appear in seconds; Blu-ray picture subtitles are drawn on the Mac.</p>
+          </article>
+          <article class="card rv">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
+            <h3>Finder-like browsing</h3>
+            <p>Sidebar on Mac and iPad, tab bar on iPhone, breadcrumbs, a back button that says where it goes, and search across the whole drive.</p>
+          </article>
+          <article class="card rv">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+            <h3>Photos, properly</h3>
+            <p>Full-screen swipe viewer with pinch to zoom. iPhone HEIC photos show up on every device.</p>
+          </article>
+          <article class="card wide rv full">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <h3>Picks up exactly where you left off</h3>
+            <p>Continue watching on any device, a countdown to the next episode, your audio and subtitle language remembered. Picture in Picture and AirPlay work, because it's Safari's own player underneath.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:0">
+      <div class="wrap">
+        <div class="center rv">
+          <div class="eyebrow">Under the hood</div>
+          <h2>The fastest route, <span class="soft">every file.</span></h2>
+          <p class="sub">For each video Driveway picks how to get it to your screen, so the Mac does as little work as possible.</p>
+        </div>
+        <div class="routes rv">
+          <div class="route" style="--c:var(--mint)"><div class="k">Direct</div><h3>Straight through</h3><p>MP4 and MOV files the device already plays, streamed in byte ranges.</p><div class="meter">Mac effort<div><i style="--w:6%"></i></div></div></div>
+          <div class="route" style="--c:var(--cyan)"><div class="k">Repackage</div><h3>Copied, not converted</h3><p>MKV with H.264 or HEVC: the picture is copied untouched into a phone-friendly stream.</p><div class="meter">Mac effort<div><i style="--w:18%"></i></div></div></div>
+          <div class="route" style="--c:var(--ember)"><div class="k">Convert</div><h3>Live, in hardware</h3><p>AV1, MPEG-2, AVI or burned-in subtitles: converted as you watch, a few minutes ahead.</p><div class="meter">Mac effort<div><i style="--w:55%"></i></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="screens" style="padding-top:0">
+      <div class="wrap">
+        <div class="center rv">
+          <div class="eyebrow">Screens</div>
+          <h2>Made for thumbs. <span class="soft">And couches.</span></h2>
+        </div>
+        <div class="gallery" id="gallery">
+          <div class="rail">
+            <div class="phone"><img src="assets/phone-series.jpg" alt="Series on iPhone" loading="lazy"></div>
+            <div class="phone"><img src="assets/phone-home.jpg" alt="Home on iPhone" loading="lazy"></div>
+            <div class="phone"><img src="assets/phone-photo.jpg" alt="Photo viewer on iPhone" loading="lazy"></div>
+          </div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-src="assets/desktop-player.jpg" data-url="driveway · player">Player</button>
+          <button role="tab" aria-selected="false" data-src="assets/desktop-home.jpg" data-url="driveway · home">Home</button>
+          <button role="tab" aria-selected="false" data-src="assets/desktop-movies.jpg" data-url="driveway · movies">Folders</button>
+          <button role="tab" aria-selected="false" data-src="assets/desktop-player-subs.jpg" data-url="driveway · subtitles">Subtitles</button>
+          <button role="tab" aria-selected="false" data-src="assets/desktop-photos.jpg" data-url="driveway · photos">Photos</button>
+        </div>
+        <div class="window rv">
+          <div class="window-bar"><i></i><i></i><i></i><span id="winurl">driveway · player</span></div>
+          <img id="winimg" src="assets/desktop-player.jpg" alt="Driveway in a desktop browser" loading="lazy">
+        </div>
+        <p class="center" style="color:var(--dim);font-size:13px;margin-top:16px">Screens use a made-up demo library.</p>
+      </div>
+    </section>
+
+    <section class="block" id="install" style="padding-top:0">
+      <div class="wrap install">
+        <div class="rv">
+          <div class="eyebrow">Install</div>
+          <h2>Two minutes.<br><span class="soft">Five commands.</span></h2>
+          <p class="sub" style="margin-left:0">Then it's one double-click every time after. If only one external drive is plugged in, Driveway finds it by itself.</p>
+          <div class="req">
+            <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>A Mac with macOS 13 or newer</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Node.js 22.13+ and ffmpeg (both via Homebrew)</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Any external drive, and devices on the same Wi-Fi</div>
+          </div>
+        </div>
+        <div class="term rv">
+          <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div><button class="copy" id="copy">Copy</button></div>
+          <pre id="termtext"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:0">
+      <div class="wrap">
+        <div class="center rv">
+          <div class="eyebrow">Safety</div>
+          <h2>Your drive is precious. <span class="soft">Driveway treats it that way.</span></h2>
+        </div>
+        <div class="safe rv">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><b>Read-only</b><span>Nothing on the drive is ever created, changed or deleted.</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><b>State on the Mac</b><span>Previews and history live in the Mac's cache, size-capped.</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg><b>Home network only</b><span>No cloud, no account, nothing uploaded anywhere.</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><b>PIN protected</b><span>A signed login that resets the moment you change the PIN.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="faq" style="padding-top:0">
+      <div class="wrap">
+        <div class="center rv"><div class="eyebrow">FAQ</div><h2>Good to know</h2></div>
+        <div class="faq rv">
+          <details><summary>Does my Mac have to stay on?</summary><p>Yes, with the drive plugged in, while you watch. Driveway keeps the Mac from sleeping as long as it runs, and stops cleanly when you press Ctrl+C or close the window.</p></details>
+          <details><summary>Will it work on a TV or Windows laptop?</summary><p>Anything with a modern browser on the same Wi-Fi: Windows, Android, Chromebooks and smart-TV browsers. iPhone and iPad get the most native feel with Add to Home Screen.</p></details>
+          <details><summary>How fast is it?</summary><p>Folders open instantly once their previews are cached, and most films start in under a second. Big 4K files are limited mainly by Wi-Fi: 5 GHz and being near the router help most.</p></details>
+          <details><summary>Can I watch away from home?</summary><p>It's built for your home network. To reach it from outside, use a private network such as Tailscale. Don't expose the port to the open internet.</p></details>
+          <details><summary>Is it really free?</summary><p>Yes. MIT licensed and open source. No subscription, no account, no tracking.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="final">
+      <h2 class="rv">Give your drive<br><span style="background:linear-gradient(100deg,var(--peach),var(--ember),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent">a way home.</span></h2>
+      <div class="cta rv">
+        <a class="btn btn-hot" href="https://github.com/RithwikBandi/driveway">Get Driveway on GitHub</a>
+        <a class="btn btn-ghost" href="#install">Install guide</a>
+      </div>
+      <div class="big" aria-hidden="true">Driveway</div>
+      <div class="foot">
+        <span>MIT licensed · built by <a href="https://github.com/RithwikBandi">Rithwik Bandi</a></span>
+        <span><a href="https://github.com/RithwikBandi/driveway">github.com/RithwikBandi/driveway</a></span>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<script>
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 40), { passive: true });
+
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.18 });
+document.querySelectorAll('.rv, #gallery').forEach((el) => io.observe(el));
+
+document.querySelectorAll('.card').forEach((c) => {
+  c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%');
+    c.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 5}deg) rotateY(${(x - 0.5) * 6}deg)`;
+  });
+  c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+});
+
+const tabs = document.querySelectorAll('.tabs button'), wimg = document.getElementById('winimg'), wurl = document.getElementById('winurl');
+tabs.forEach((b) => b.addEventListener('click', () => {
+  tabs.forEach((t) => t.setAttribute('aria-selected', t === b));
+  wimg.style.opacity = 0;
+  const n = new Image(); n.src = b.dataset.src;
+  n.onload = () => { wimg.src = b.dataset.src; wurl.textContent = b.dataset.url; wimg.style.opacity = 1; };
+}));
+
+const LINES = [
+  ['c', '# 1. tools (once)'], ['p', 'brew install node ffmpeg'], ['', ''],
+  ['c', '# 2. get Driveway'], ['p', 'git clone https://github.com/RithwikBandi/driveway.git'], ['p', 'cd driveway && npm install && npm run build'], ['', ''],
+  ['c', '# 3. pick your drive, start'], ['p', 'npm run drive -- "/Volumes/My Drive"'], ['p', 'npm start'], ['', ''],
+  ['ok', '  Driveway is running (read-only)'], ['u', '  Open:  http://192.168.1.20:8765'], ['u', '  PIN:   482913'],
+];
+const COPY = 'brew install node ffmpeg\ngit clone https://github.com/RithwikBandi/driveway.git\ncd driveway && npm install && npm run build\nnpm run drive -- "/Volumes/My Drive"\nnpm start\n';
+const pre = document.getElementById('termtext');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const render = (n, partial) => {
+  let h = '';
+  LINES.slice(0, n).forEach(([k, t]) => { h += (k === 'p' ? '<span class="p">$</span> ' + esc(t) : `<span class="${k}">${esc(t)}</span>`) + '\n'; });
+  if (partial) h += '<span class="p">$</span> ' + esc(partial);
+  pre.innerHTML = h + '<span class="caret"></span>';
+};
+render(0);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+new IntersectionObserver(async ([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  if (reduceMotion) return render(LINES.length);
+  for (let i = 0; i < LINES.length; i++) {
+    const [k, t] = LINES[i];
+    if (k === 'p') for (let j = 1; j <= t.length; j++) { render(i, t.slice(0, j)); await new Promise((r) => setTimeout(r, 18)); }
+    render(i + 1); await new Promise((r) => setTimeout(r, k === 'p' ? 260 : 90));
+  }
+}, { threshold: 0.4 }).observe(pre);
+document.getElementById('copy').addEventListener('click', async (e) => {
+  try { await navigator.clipboard.writeText(COPY); e.target.textContent = 'Copied ✓'; } catch { e.target.textContent = 'Select & copy'; }
+  setTimeout(() => (e.target.textContent = 'Copy'), 1800);
+});
+</script>
+
+<script type="module">
+/* The 3D scene: drive -> Mac -> devices, built from primitives (no model files). */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas = document.getElementById('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch { document.documentElement.classList.add('no-webgl'); canvas.remove(); throw new Error('no webgl'); }
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isSmall = () => innerWidth < 760;
+renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall() ? 1.75 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#09090f');
+scene.fog = new THREE.Fog('#09090f', 24, 48);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
+
+scene.add(new THREE.AmbientLight('#8a7fb0', 0.35));
+const key = new THREE.DirectionalLight('#ffd9c4', 2.2); key.position.set(-4, 7, 6); scene.add(key);
+const rim = new THREE.DirectionalLight('#b06bff', 2.4); rim.position.set(5, 3, -6); scene.add(rim);
+const fill = new THREE.PointLight('#36d0e0', 14, 12, 2); fill.position.set(4, 1, 3); scene.add(fill);
+
+const loader = new THREE.TextureLoader();
+const tex = (src) => { const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const radial = (stops) => canvasTex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); stops.forEach(([o, c]) => r.addColorStop(o, c)); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+const glowSprite = radial([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.65)'], [1, 'rgba(255,255,255,0)']]);
+const shadowTex = radial([[0, 'rgba(0,0,0,.75)'], [1, 'rgba(0,0,0,0)']]);
+const contactShadow = (w, d) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; return m; };
+const screenMat = (src) => new THREE.MeshBasicMaterial({ map: tex(src), toneMapped: false });
+
+const world = new THREE.Group(); scene.add(world);
+
+const floorY = -1.2;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#0c0b13', roughness: .85, metalness: .2 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = floorY; world.add(floor);
+const grid = new THREE.GridHelper(60, 120, '#2a2340', '#1a1728'); grid.position.y = floorY + 0.002; grid.material.transparent = true; grid.material.opacity = .35; world.add(grid);
+const pool = new THREE.Mesh(new THREE.CircleGeometry(7, 64), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(255,106,69,.35)'], [.5, 'rgba(194,91,255,.12)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = floorY + 0.004; world.add(pool);
+
+/* external drive */
+const drive = new THREE.Group();
+{
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(1.25, 0.36, 1.8, 6, 0.1), new THREE.MeshPhysicalMaterial({ color: '#23222c', metalness: .55, roughness: .38, clearcoat: .6, clearcoatRoughness: .3 }));
+  drive.add(shell);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.62), new THREE.MeshStandardMaterial({
+    map: canvasTex(256, 384, (g, w, h) => {
+      g.fillStyle = '#26252f'; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(255,255,255,${Math.random() * .035})`; g.fillRect(0, y, w, 1); }
+      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(26, 90 + i * 22); g.lineTo(w - 26, 90 + i * 22); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.font = '700 22px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('4 TB', w / 2, h - 46);
+    }), metalness: .6, roughness: .45 }));
+  top.rotation.x = -Math.PI / 2; top.position.y = 0.181; drive.add(top);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 16), new THREE.MeshBasicMaterial({ color: '#46ff9a', toneMapped: false }));
+  led.position.set(0.42, 0.06, 0.905); drive.add(led);
+  const ledGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSprite, color: '#46ff9a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  ledGlow.scale.setScalar(.35); ledGlow.position.copy(led.position); drive.add(ledGlow); drive.userData.ledGlow = ledGlow;
+  const port = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.08, 0.06, 2, 0.03), new THREE.MeshStandardMaterial({ color: '#0a0a0e', roughness: .6 }));
+  port.position.set(0.66, 0, 0.35); port.rotation.y = Math.PI / 2; drive.add(port);
+  const sh = contactShadow(2.4, 3); sh.position.y = -0.181; drive.add(sh);
+}
+world.add(drive);
+
+/* MacBook */
+const mac = new THREE.Group();
+const lid = new THREE.Group();
+{
+  const alu = new THREE.MeshPhysicalMaterial({ color: '#3a3a46', metalness: .85, roughness: .32, clearcoat: .3 });
+  mac.add(new THREE.Mesh(new RoundedBoxGeometry(3.2, 0.11, 2.2, 5, 0.05), alu));
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.0), new THREE.MeshStandardMaterial({ map: canvasTex(540, 200, (g, w, h) => {
+    g.fillStyle = '#1b1b22'; g.fillRect(0, 0, w, h);
+    const cols = 14, rows = 5, kw = w / cols, kh = h / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { g.fillStyle = '#0d0d12'; g.beginPath(); g.roundRect(c * kw + 3, r * kh + 3, kw - 6, kh - 6, 5); g.fill(); }
+  }), roughness: .7 }));
+  kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.056, -0.35); mac.add(kb);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.62), new THREE.MeshStandardMaterial({ color: '#30303b', metalness: .5, roughness: .35 }));
+  pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.056, 0.62); mac.add(pad);
+  lid.position.set(0, 0.055, -1.08);
+  const shellL = new THREE.Mesh(new RoundedBoxGeometry(3.2, 2.1, 0.07, 5, 0.035), alu); shellL.position.set(0, 1.05, 0); lid.add(shellL);
+  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.0), new THREE.MeshBasicMaterial({ color: '#050507' })); bezel.position.set(0, 1.05, 0.037); lid.add(bezel);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 1.85), screenMat('assets/desktop-home.jpg')); scr.position.set(0, 1.07, 0.038); lid.add(scr);
+  lid.rotation.x = -0.24;
+  mac.add(lid);
+  const sh = contactShadow(5.2, 4); sh.position.y = -0.056; mac.add(sh);
+}
+world.add(mac);
+
+/* iPhone / iPad */
+function roundedPlane(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const geo = new THREE.ShapeGeometry(s, 8);
+  const pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - x) / w, (pos.getY(i) - y) / h);
+  return geo;
+}
+const device = (w, h, d, r, src, bez) => {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, r), new THREE.MeshPhysicalMaterial({ color: '#2a2a34', metalness: .8, roughness: .3, clearcoat: .8 })));
+  const glass = new THREE.Mesh(roundedPlane(w - bez * 0.6, h - bez * 0.6, r * 0.9), new THREE.MeshBasicMaterial({ color: '#030305' })); glass.position.z = d / 2 + 0.001; g.add(glass);
+  const s = new THREE.Mesh(roundedPlane(w - bez * 2, h - bez * 2, r * 0.75), screenMat(src)); s.position.z = d / 2 + 0.002; g.add(s);
+  return g;
+};
+const phone = device(0.78, 1.64, 0.08, 0.13, 'assets/phone-home.jpg', 0.04);
+const phone2 = device(0.78, 1.64, 0.08, 0.13, 'assets/phone-series.jpg', 0.04);
+const ipad = device(2.3, 1.62, 0.06, 0.12, 'assets/ipad-anime.jpg', 0.07);
+[phone, phone2, ipad].forEach((d) => world.add(d));
+
+let cable;
+const cableMat = new THREE.MeshStandardMaterial({ color: '#16161c', roughness: .55, metalness: .1 });
+
+/* particle streams along curves */
+const streams = [];
+const makeStream = (color, count, speed, size) => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowSprite, color, size, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.frustumCulled = false;
+  pts.userData = { count, speed, offsets: Array.from({ length: count }, () => Math.random()), curve: null };
+  world.add(pts); streams.push(pts); return pts;
+};
+const sDrive = makeStream('#ff8a5c', 46, 0.22, 0.11);
+const sPhone = makeStream('#ff9a6c', 34, 0.16, 0.1);
+const sIpad = makeStream('#d070ff', 34, 0.14, 0.1);
+const sPhone2 = makeStream('#4fe0ee', 34, 0.15, 0.1);
+
+/* Wi-Fi pulses */
+const rings = [0, 1, 2].map((i) => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: '#ff6a45', transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.userData.phase = i / 3; world.add(m); return m;
+});
+
+/* drifting dust */
+let dust;
+{
+  const n = isSmall() ? 260 : 600, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = (Math.random() - .5) * 26; p[i * 3 + 1] = Math.random() * 9 - 1; p[i * 3 + 2] = (Math.random() - .5) * 18 - 2; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  dust = new THREE.Points(g, new THREE.PointsMaterial({ map: glowSprite, color: '#8b7cff', size: .05, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  world.add(dust);
+}
+
+/* layout per orientation + camera views for each story step */
+const views = {};
+function layout() {
+  const portrait = innerWidth / innerHeight < 0.9;
+  mac.position.set(0, floorY + 0.055, 0);
+  if (portrait) {
+    drive.position.set(-1.45, floorY + 0.18, 1.9); drive.rotation.set(0, 0.5, 0);
+    phone.position.set(1.2, 0.7, 1.3); phone.rotation.set(0, -0.35, 0.05);
+    phone2.position.set(-1.3, 0.95, 0.6); phone2.rotation.set(0, 0.4, -0.05);
+    ipad.position.set(0.15, 1.75, -1.6); ipad.rotation.set(0.05, 0, 0); ipad.scale.setScalar(.85);
+    views.hero = { pos: new THREE.Vector3(0, 3.2, 17.5), look: new THREE.Vector3(0, 4.6, 0) };
+  } else {
+    drive.position.set(-3.3, floorY + 0.18, 1.1); drive.rotation.set(0, 0.55, 0);
+    phone.position.set(3.15, 0.35, 1.25); phone.rotation.set(0, -0.45, 0.04);
+    phone2.position.set(4.45, 0.75, -0.2); phone2.rotation.set(0, -0.6, -0.03);
+    ipad.position.set(3.55, 1.25, -2.0); ipad.rotation.set(0.04, -0.5, 0); ipad.scale.setScalar(1);
+    views.hero = { pos: new THREE.Vector3(0, 4.6, 19.5), look: new THREE.Vector3(0.3, 3.05, 0) };
+  }
+  [phone, phone2, ipad].forEach((d) => { d.userData.base = d.position.clone(); d.userData.rot = d.rotation.clone(); });
+  const side = portrait ? 0 : -1.6; // desktop: subject sits right of the step card
+  views.drive = { pos: drive.position.clone().add(new THREE.Vector3(portrait ? 0.4 : -1.6, 2.1, portrait ? 5.2 : 6.0)), look: drive.position.clone().add(new THREE.Vector3(side * 0.95, portrait ? -0.3 : 0.1, 0)) };
+  views.mac = { pos: new THREE.Vector3(portrait ? 0 : -1.4, portrait ? 0.6 : 1.9, portrait ? 7.6 : 8.4), look: new THREE.Vector3(side * 1.25, portrait ? -0.05 : -0.1, 0) };
+  const devC = new THREE.Vector3().addVectors(phone.position, ipad.position).multiplyScalar(.5);
+  views.devices = { pos: devC.clone().add(new THREE.Vector3(portrait ? 0 : -2.2, 0.7, portrait ? 8.2 : 8.6)), look: devC.clone().add(new THREE.Vector3(side * 1.25, portrait ? -0.4 : -0.1, 0)) };
+
+  world.updateMatrixWorld(true);
+  const a = new THREE.Vector3(0.66, 0, 0.35).applyMatrix4(drive.matrixWorld);
+  const b = new THREE.Vector3(-1.6, 0.0, 0.2).applyMatrix4(mac.matrixWorld);
+  const mid = a.clone().lerp(b, .5); mid.y = floorY + 0.02;
+  const cCurve = new THREE.CatmullRomCurve3([a, a.clone().lerp(mid, .35).setY(floorY + 0.06), mid, b.clone().lerp(mid, .3).setY(floorY + 0.05), b]);
+  if (cable) { world.remove(cable); cable.geometry.dispose(); }
+  cable = new THREE.Mesh(new THREE.TubeGeometry(cCurve, 80, 0.028, 10, false), cableMat); world.add(cable);
+  sDrive.userData.curve = new THREE.CatmullRomCurve3(cCurve.getPoints(40).map((p) => p.clone().setY(p.y + 0.035)));
+
+  const from = new THREE.Vector3(0, 1.3, 0.05).applyMatrix4(lid.matrixWorld);
+  const arc = (to, lift) => { const m = from.clone().lerp(to, .5); m.y += lift; return new THREE.QuadraticBezierCurve3(from.clone(), m, to.clone()); };
+  sPhone.userData.curve = arc(phone.position, 1.2);
+  sIpad.userData.curve = arc(ipad.position, 1.0);
+  sPhone2.userData.curve = arc(phone2.position, 1.6);
+  rings.forEach((r) => r.position.copy(from).add(new THREE.Vector3(0, 0.95, 0)));
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < 0.9 ? 42 : 32; camera.updateProjectionMatrix();
+  layout();
+}
+addEventListener('resize', resize);
+resize();
+
+/* scroll-driven camera */
+let current = 'hero';
+const camPos = views.hero.pos.clone(), camLook = views.hero.look.clone();
+camera.position.copy(camPos).add(new THREE.Vector3(0, 3, 6)); // fly-in
+camera.lookAt(camLook);
+const steps = document.querySelectorAll('.step');
+const so = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { steps.forEach((s) => s.classList.toggle('on', s === e.target)); current = e.target.dataset.view; }
+}), { rootMargin: '-45% 0px -45% 0px' });
+steps.forEach((s) => so.observe(s));
+const story = document.getElementById('how');
+let paused = false;
+const onScroll = () => {
+  const r = story.getBoundingClientRect();
+  if (r.top > innerHeight * 0.55) { current = 'hero'; steps.forEach((s) => s.classList.remove('on')); }
+  paused = r.bottom < -innerHeight * 0.2;
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', (e) => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
+
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3(), tgt = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (paused || document.hidden) return;
+  const t = clock.elapsedTime * (reduce ? 0.25 : 1);
+
+  const v = views[current] || views.hero;
+  const k = 1 - Math.pow(0.02, dt);
+  camPos.lerp(v.pos, k); camLook.lerp(v.look, k);
+  mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
+  camera.position.lerp(tgt.copy(camPos).add(tmp.set(mouse.x * 0.9, -mouse.y * 0.5, 0)), 1 - Math.pow(0.05, dt));
+  camera.lookAt(camLook);
+
+  [phone, phone2, ipad].forEach((d, i) => {
+    d.position.y = d.userData.base.y + Math.sin(t * 0.9 + i * 1.7) * 0.08;
+    d.rotation.y = d.userData.rot.y + Math.sin(t * 0.5 + i) * 0.05 + mouse.x * 0.12;
+    d.rotation.x = d.userData.rot.x + mouse.y * 0.05;
+  });
+  const blink = (Math.sin(t * 9) > 0.2 ? 1 : 0.25) * (current === 'drive' ? 1.6 : 1);
+  drive.userData.ledGlow.material.opacity = Math.min(1, blink); drive.userData.ledGlow.scale.setScalar(0.25 + blink * 0.14);
+
+  const devOn = current === 'drive' ? 0.2 : 1;
+  streams.forEach((s) => {
+    const u = s.userData; if (!u.curve) return;
+    const pos = s.geometry.attributes.position;
+    for (let i = 0; i < u.count; i++) {
+      u.offsets[i] = (u.offsets[i] + dt * u.speed * (reduce ? 0.3 : 1)) % 1;
+      u.curve.getPointAt(u.offsets[i], tmp); pos.setXYZ(i, tmp.x, tmp.y, tmp.z);
+    }
+    pos.needsUpdate = true;
+    const target = s === sDrive ? 1 : devOn;
+    s.material.opacity += (target - s.material.opacity) * 0.08;
+  });
+  rings.forEach((r) => {
+    const p = (t * 0.45 + r.userData.phase) % 1;
+    r.scale.setScalar(0.15 + p * 1.2); r.material.opacity = (1 - p) * 0.55 * devOn;
+    r.quaternion.copy(camera.quaternion);
+  });
+  dust.rotation.y = t * 0.012;
+  renderer.render(scene, camera);
+}
+frame();
+</script>
+</body>
+</html>
