@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0b12"/><stop offset="1" stop-color="#120c18"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff6040" stop-opacity=".45"/><stop offset="1" stop-color="#ff6040" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7c4dff" stop-opacity=".35"/><stop offset="1" stop-color="#7c4dff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowC" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22c3d6" stop-opacity=".3"/><stop offset="1" stop-color="#22c3d6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb199"/><stop offset=".5" stop-color="#ff6a45"/><stop offset="1" stop-color="#c25bff"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff6a45"/><stop offset="1" stop-color="#c25bff"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6f78"/><stop offset=".55" stop-color="#5a2a7a"/><stop offset="1" stop-color="#ff5f6d"/>
+    </linearGradient>
+    <linearGradient id="screen2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1a55"/><stop offset=".6" stop-color="#d4507a"/><stop offset="1" stop-color="#ffb36b"/>
+    </linearGradient>
+    <linearGradient id="driveTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a3a48"/><stop offset="1" stop-color="#23232e"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="dot"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <style>
+      .float1{animation:f 6s ease-in-out infinite}
+      .float2{animation:f 7s ease-in-out -2s infinite}
+      .float3{animation:f 6.5s ease-in-out -4s infinite}
+      .floatD{animation:f 8s ease-in-out -1s infinite}
+      @keyframes f{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+      .led{animation:led 1.1s steps(2) infinite}
+      @keyframes led{0%{opacity:1}50%{opacity:.25}}
+      .ring{fill:none;stroke:#ff6a45;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 3s ease-out infinite}
+      .ring.b{animation-delay:1s}.ring.c{animation-delay:2s}
+      @keyframes ring{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+      .flow{stroke-dasharray:6 10;animation:dash 1.2s linear infinite}
+      @keyframes dash{to{stroke-dashoffset:-32}}
+      .shine{animation:shine 5s ease-in-out infinite}
+      @keyframes shine{0%,60%{transform:translateX(-260px)}100%{transform:translateX(420px)}}
+      .bar{transform-box:fill-box;transform-origin:left;animation:bar 6s linear infinite}
+      @keyframes bar{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+    </style>
+    <clipPath id="lapClip"><rect x="0" y="0" width="236" height="148" rx="4"/></clipPath>
+  </defs>
+
+  <rect width="1280" height="520" rx="28" fill="url(#bg)"/>
+  <circle cx="300" cy="380" r="260" fill="url(#glowA)"/>
+  <circle cx="1010" cy="330" r="260" fill="url(#glowB)"/>
+  <circle cx="640" cy="120" r="220" fill="url(#glowC)"/>
+  <g opacity=".07" stroke="#fff">
+    <path d="M0 470 L1280 470M0 430 L1280 430M0 500 L1280 500"/>
+  </g>
+
+  <text x="640" y="96" text-anchor="middle" font-size="68" font-weight="800" letter-spacing="-2" fill="url(#word)">Driveway</text>
+  <text x="640" y="136" text-anchor="middle" font-size="21" fill="#b9b6c8">Your external drive, streaming to every screen at home.</text>
+
+  <g fill="none" stroke-linecap="round">
+    <path id="p0" d="M300 362 C 360 362, 380 352, 440 352" stroke="url(#beam)" stroke-width="3" class="flow"/>
+    <path id="p1" d="M720 300 C 800 250, 860 240, 930 250" stroke="#ff8a5c" stroke-opacity=".7" stroke-width="2.5" class="flow"/>
+    <path id="p2" d="M720 330 C 820 330, 900 330, 1000 320" stroke="#d064ff" stroke-opacity=".7" stroke-width="2.5" class="flow"/>
+    <path id="p3" d="M720 360 C 820 400, 960 420, 1100 395" stroke="#36d0e0" stroke-opacity=".7" stroke-width="2.5" class="flow"/>
+  </g>
+  <g filter="url(#dot)">
+    <circle r="5" fill="#ffd1bf"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#p0"/></animateMotion></circle>
+    <circle r="4.5" fill="#ffc2a6"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+    <circle r="4.5" fill="#f0c4ff"><animateMotion dur="2.1s" begin=".5s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+    <circle r="4.5" fill="#b8f6ff"><animateMotion dur="2.4s" begin="1s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+  </g>
+
+  <g class="floatD">
+    <ellipse cx="215" cy="432" rx="110" ry="16" fill="#000" opacity=".45" filter="url(#soft)"/>
+    <polygon points="130,330 230,290 300,318 200,358" fill="url(#driveTop)" stroke="#4a4a5c"/>
+    <polygon points="130,330 200,358 200,410 130,382" fill="#1a1a23" stroke="#3a3a48"/>
+    <polygon points="200,358 300,318 300,370 200,410" fill="#2a2a36" stroke="#3a3a48"/>
+    <g opacity=".5" stroke="#5a5a70">
+      <path d="M150 326 L250 286 M170 334 L270 294 M190 342 L288 302"/>
+    </g>
+    <circle cx="282" cy="352" r="3.5" fill="#46ff9a" class="led"/>
+    <circle cx="282" cy="352" r="9" fill="#46ff9a" opacity=".25" class="led" filter="url(#dot)"/>
+    <text x="214" y="384" font-size="12" font-weight="700" fill="#77778c" transform="rotate(-21.8 214 384)" letter-spacing="3">DRIVE</text>
+  </g>
+  <text x="215" y="474" text-anchor="middle" font-size="14" fill="#8e8aa3">Your hard drive</text>
+
+  <g class="float1">
+    <ellipse cx="580" cy="438" rx="170" ry="14" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <g transform="translate(450 230)">
+      <rect x="-12" y="-12" width="260" height="172" rx="14" fill="#25252f" stroke="#4b4b5e"/>
+      <g clip-path="url(#lapClip)">
+        <rect width="236" height="148" fill="url(#screen)"/>
+        <path d="M0 120 C 40 80, 70 100, 100 76 C 130 52, 160 96, 190 70 C 210 54, 226 70, 236 66 L236 148 L0 148Z" fill="#1a0f2a" opacity=".85"/>
+        <circle cx="160" cy="44" r="14" fill="#ffe2a6" opacity=".9"/>
+        <rect x="0" y="0" width="58" height="148" fill="#0d0d14" opacity=".85"/>
+        <g fill="#ff6a45"><rect x="8" y="10" width="34" height="5" rx="2.5"/></g>
+        <g fill="#56566a"><rect x="8" y="26" width="40" height="4" rx="2"/><rect x="8" y="38" width="30" height="4" rx="2"/><rect x="8" y="50" width="36" height="4" rx="2"/><rect x="8" y="62" width="28" height="4" rx="2"/></g>
+        <rect x="70" y="128" width="150" height="4" rx="2" fill="#ffffff" opacity=".25"/>
+        <rect x="70" y="128" width="150" height="4" rx="2" fill="#ff6a45" class="bar"/>
+        <rect x="-120" y="0" width="60" height="148" fill="#fff" opacity=".08" transform="skewX(-20)" class="shine"/>
+      </g>
+      <path d="M-40 160 L276 160 L256 178 L-20 178 Z" fill="#3b3b4a"/>
+      <rect x="-40" y="157" width="316" height="5" rx="2" fill="#7a7a8e"/>
+    </g>
+    <circle cx="568" cy="222" r="30" class="ring"/>
+    <circle cx="568" cy="222" r="30" class="ring b"/>
+    <circle cx="568" cy="222" r="30" class="ring c"/>
+  </g>
+  <text x="580" y="474" text-anchor="middle" font-size="14" fill="#8e8aa3">Your Mac, the server</text>
+
+  <g class="float2">
+    <g transform="translate(930 180)">
+      <rect width="74" height="148" rx="16" fill="#1d1d26" stroke="#55556a" stroke-width="2"/>
+      <rect x="6" y="8" width="62" height="132" rx="11" fill="url(#screen2)"/>
+      <rect x="27" y="12" width="20" height="5" rx="2.5" fill="#0b0b10"/>
+      <path d="M6 100 C 20 84, 34 96, 46 82 C 56 72, 62 84, 68 80 L68 140 L6 140Z" fill="#1c1030" opacity=".85"/>
+      <polygon points="31,64 31,80 45,72" fill="#fff" opacity=".9"/>
+    </g>
+  </g>
+  <g class="float3">
+    <g transform="translate(1000 250)">
+      <rect width="150" height="112" rx="14" fill="#1d1d26" stroke="#55556a" stroke-width="2"/>
+      <rect x="8" y="8" width="134" height="96" rx="8" fill="#151520"/>
+      <rect x="16" y="16" width="36" height="24" rx="3" fill="#1f6f78"/><rect x="57" y="16" width="36" height="24" rx="3" fill="#7a2f80"/><rect x="98" y="16" width="36" height="24" rx="3" fill="#d4507a"/>
+      <rect x="16" y="48" width="36" height="24" rx="3" fill="#3a2a7a"/><rect x="57" y="48" width="36" height="24" rx="3" fill="#2a8a8a"/><rect x="98" y="48" width="36" height="24" rx="3" fill="#ff8a5c"/>
+      <rect x="16" y="82" width="70" height="5" rx="2.5" fill="#56566a"/>
+    </g>
+  </g>
+  <g class="float1">
+    <g transform="translate(1090 330)">
+      <rect width="150" height="90" rx="8" fill="#1d1d26" stroke="#55556a" stroke-width="2"/>
+      <rect x="6" y="6" width="138" height="78" rx="4" fill="url(#screen)"/>
+      <path d="M6 64 C 40 44, 70 58, 100 44 C 120 36, 134 46, 144 44 L144 84 L6 84Z" fill="#1a0f2a" opacity=".8"/>
+      <rect x="62" y="90" width="26" height="10" fill="#2a2a36"/><rect x="45" y="100" width="60" height="5" rx="2.5" fill="#3b3b4a"/>
+    </g>
+  </g>
+  <text x="1065" y="474" text-anchor="middle" font-size="14" fill="#8e8aa3">Every screen on your Wi-Fi</text>
+</svg>
